@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"github.com/kbinani/screenshot"
 )
 
 const (
@@ -62,13 +61,13 @@ func changedRect(prev, cur *image.RGBA) image.Rectangle {
 }
 
 func (a *Agent) screenInfo(idx int, extra map[string]any) {
-	n := screenshot.NumActiveDisplays()
+	n := screenCount()
 	var ds []map[string]int
 	for i := 0; i < n; i++ {
-		b := screenshot.GetDisplayBounds(i)
+		b := screenBounds(i)
 		ds = append(ds, map[string]int{"w": b.Dx(), "h": b.Dy()})
 	}
-	b := screenshot.GetDisplayBounds(idx)
+	b := screenBounds(idx)
 	m := map[string]any{"t": "screen", "w": b.Dx(), "h": b.Dy(), "i": idx, "displays": ds, "codec": "jpeg", "e": a.fl.epoch.Load(), "sas": machineMode}
 	for k, v := range extra {
 		m[k] = v
@@ -91,7 +90,7 @@ func (a *Agent) jpegLoop(ctx context.Context, stop func() bool) {
 			continue
 		}
 		useInputDesktop()
-		n := screenshot.NumActiveDisplays()
+		n := screenCount()
 		if n == 0 {
 			a.setCapError("kein Bildschirm gemeldet")
 			time.Sleep(500 * time.Millisecond)
@@ -101,7 +100,7 @@ func (a *Agent) jpegLoop(ctx context.Context, stop func() bool) {
 		if idx < 0 || idx >= n {
 			idx = 0
 		}
-		b := screenshot.GetDisplayBounds(idx)
+		b := screenBounds(idx)
 		if idx != cur || b != curB {
 			cur, curB, prev = idx, b, nil
 			boundsMu.Lock()
@@ -111,7 +110,7 @@ func (a *Agent) jpegLoop(ctx context.Context, stop func() bool) {
 			prev = nil
 			a.screenInfo(idx, nil)
 		}
-		img, err := screenshot.CaptureRect(b)
+		img, err := screenCapture(b)
 		if err != nil {
 			if failed++; failed == 1 || failed%50 == 0 {
 				log.Println("Bildschirmaufnahme fehlgeschlagen:", err)

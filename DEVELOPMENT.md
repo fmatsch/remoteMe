@@ -69,6 +69,10 @@ Ablauf einer neuen Version: Version in `cmd/agent/agent.go` erhöhen → committ
 
 **Monitoring** (`stats*.go`, `internal/server/monitor.go`): alle 10 s `{t:"stats",cpu,memUsed,memTotal,disks,rx,tx}`; der Server begrenzt die Werte, hält die letzten 10 Minuten nur im Speicher und zeigt sie dem Besitzer in der Geräteliste (Mac-App: Knopf „Monitor“). Windows misst nur lokale Festplatten.
 
+## 1e. Linux unter Wayland (`cmd/agent/wayland_linux.go`)
+
+Eigener, schlanker Wayland-Client ohne Zusatzbibliotheken: Aufnahme über `zwlr_screencopy_manager_v1` (shm, ~16 ms bei 720×720 auf dem CM5), Eingabe über `zwlr_virtual_pointer_manager_v1` und `zwp_virtual_keyboard_manager_v1`. Die virtuelle Tastatur bekommt eine selbst erzeugte XKB-Belegung (Sondertasten plus die gerade benötigten Zeichen als Unicode), damit Zeichen unabhängig vom Layout ankommen. Gewählt wird Wayland, wenn `WAYLAND_DISPLAY` gesetzt ist (`screen_linux.go`, `newInput`). Nicht berücksichtigt: gedrehte Ausgänge, fraktionale Skalierung. Getestet auf HackberryPi CM5 (Debian 13, labwc).
+
 ## 2. Architektur
 
 ```
@@ -167,7 +171,8 @@ Der Viewer schickt `code` (physische Taste) und `key` (Zeichen). Der Agent tippt
 | Server: Registrierung, Login, Kopplung, Freigabe-Code, Geräteliste | ✅ getestet (Windows) |
 | Agent Windows: Aufnahme, Maus (DPI-korrekt), Dateien, ZIP, Reconnect | ✅ getestet |
 | Agent Windows: **Tastatur**, Zwischenablage, Autostart, Mehrfach-Monitor | ⚠️ implementiert, nicht getestet |
-| Agent Linux (X11): Aufnahme/Eingabe | ⚠️ kompiliert, nie auf einem Linux-Rechner gelaufen |
+| Agent Linux (X11): Aufnahme/Eingabe | ⚠️ kompiliert, nie auf einem X11-Rechner gelaufen |
+| Agent Linux (Wayland, HackberryPi): Aufnahme, JPEG/H.264, Tastatur, Zeiger, Monitoring | ✅ auf dem Gerät getestet |
 | Agent macOS: Build, Aufnahme (ScreenCaptureKit), H.264 (VideoToolbox) → Browser, 30 Bilder/s | ✅ getestet (Mac mit macOS 27, Chromium) |
 | Agent macOS: Maus/Tastatur (`CGEventPost`), Retina-Koordinaten, `.app` mit Freigaben | ⚠️ implementiert, Eingabe noch nicht geprüft |
 | H.264 per ffmpeg-Pfad (Windows/Linux) | ⚠️ am Mac mit h264_videotoolbox geprüft, nicht unter Windows/Linux |
@@ -181,7 +186,7 @@ Der Viewer schickt `code` (physische Taste) und `key` (Zeichen). Der Agent tippt
 3. **Zustimmung pro Sitzung** am Zielrechner (Dialog „X möchte zugreifen") als Option, sichtbarer Hinweis „Sitzung aktiv".
 4. ✅ Windows-Dienst für Sperr-/Anmeldebildschirm (§1c). Offen: Gegenstück für macOS (LaunchDaemon, LoginWindow-Sitzung, signierte App).
 5. **Zeigerform des Zielrechners** übertragen (aktuell lokaler Zeiger im Viewer).
-6. **Linux/Wayland** (PipeWire-Portal) – aktuell nur X11.
+6. ✅ Linux/Wayland für wlroots (§1e). Offen: GNOME/KDE über PipeWire-Portal.
 7. Persistente Sitzungen im Server, Mehrbenutzer-Rollen, Gerät umbenennen, Audit-Log, optionale Ende-zu-Ende-Verschlüsselung.
 8. Tests: bisher nur manuelle End-zu-End-Tests; Unit-Tests für `store.go`, `changedRect`, Protokoll fehlen.
 

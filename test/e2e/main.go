@@ -29,6 +29,7 @@ func main() {
 	pw := flag.String("password", "", "")
 	dev := flag.String("device", "", "")
 	out := flag.String("out", "out", "")
+	viewOnly := flag.Bool("view-only", false, "nur Bild empfangen, keine Eingaben senden")
 	updateTo := flag.String("update", "", "nur Messwerte prüfen und auf diese Version aktualisieren")
 	flag.Parse()
 	os.MkdirAll(*out, 0o755)
@@ -135,6 +136,16 @@ func main() {
 		fmt.Printf("%s gespeichert (%v, %d helle Stichproben)\n", name, canvas.Rect, nonBlack)
 	}
 
+	if *viewOnly {
+		send(map[string]any{"t": "opt", "q": 70, "codec": "jpeg"})
+		run(5 * time.Second)
+		save("1-jpeg.jpg")
+		fmt.Println("JPEG-Bilder:", jpegFrames)
+		send(map[string]any{"t": "opt", "q": 70, "codec": "h264"})
+		run(10 * time.Second)
+		fmt.Println("H.264-Bilder:", h264Frames, "davon Schlüsselbilder:", keyFrames)
+		return
+	}
 	send(map[string]any{"t": "opt", "q": 70, "codec": "jpeg"})
 	run(8 * time.Second)
 	save("1-start.jpg")

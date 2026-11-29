@@ -15,8 +15,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/kbinani/screenshot"
 )
 
 // ffmpegPath sucht ffmpeg im PATH, neben dem Agent und an üblichen Orten (GUI-Start hat kaum PATH).
@@ -97,10 +95,10 @@ func newFFmpegVideo(ctx context.Context, p *videoParams) (videoPipe, error) {
 		return nil, fmt.Errorf("%w (ffmpeg nicht gefunden)", errNoVideo)
 	}
 	useInputDesktop()
-	if screenshot.NumActiveDisplays() == 0 {
+	if screenCount() == 0 {
 		return nil, errors.New("kein Bildschirm")
 	}
-	img, err := screenshot.CaptureRect(p.Bounds)
+	img, err := screenCapture(p.Bounds)
 	if err != nil {
 		return nil, err
 	}
@@ -203,7 +201,7 @@ func (f *ffmpegVideo) once() (produced bool, err error) {
 				return
 			}
 			useInputDesktop()
-			img, err := screenshot.CaptureRect(p.Bounds)
+			img, err := screenCapture(p.Bounds)
 			if err != nil || img.Rect.Dx() < p.OutW || img.Rect.Dy() < p.OutH {
 				if failed++; failed > p.FPS && err != nil && f.capError != nil {
 					f.capError("Aufnahme fehlgeschlagen: " + err.Error())

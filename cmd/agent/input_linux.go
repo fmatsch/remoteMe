@@ -11,7 +11,7 @@ import (
 	"github.com/jezek/xgb/xtest"
 )
 
-// Linux: Eingaben über die XTEST-Erweiterung von X11 (Wayland-Sitzungen werden nicht unterstützt).
+// Linux unter X11: Eingaben über die XTEST-Erweiterung. Wayland-Sitzungen: wayland_linux.go.
 type x11Input struct {
 	mu     sync.Mutex
 	c      *xgb.Conn
@@ -24,6 +24,9 @@ type x11Input struct {
 }
 
 func newInput() Input {
+	if waylandSession() {
+		return newWaylandInput()
+	}
 	x := &x11Input{down: map[xproto.Keycode]bool{}}
 	c, err := xgb.NewConn()
 	if err != nil {

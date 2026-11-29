@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"github.com/kbinani/screenshot"
 )
 
 // Agent -> Viewer: [0x02][flags u8: Bit0 = Schlüsselbild][seq u32][H.264 Access Unit im Annex-B-Format]
@@ -101,7 +100,7 @@ func (a *Agent) captureLoop(ctx context.Context) {
 
 func (a *Agent) displayBounds() (int, image.Rectangle, bool) {
 	useInputDesktop()
-	n := screenshot.NumActiveDisplays()
+	n := screenCount()
 	if n == 0 {
 		return 0, image.Rectangle{}, false
 	}
@@ -109,7 +108,7 @@ func (a *Agent) displayBounds() (int, image.Rectangle, bool) {
 	if idx < 0 || idx >= n {
 		idx = 0
 	}
-	return idx, screenshot.GetDisplayBounds(idx), true
+	return idx, screenBounds(idx), true
 }
 
 // videoLoop läuft, solange Bildschirm, Qualität und Codec unverändert bleiben.

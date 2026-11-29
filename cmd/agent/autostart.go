@@ -27,6 +27,15 @@ func openBrowser(u string) {
 		c = exec.Command("open", u)
 	default:
 		c = exec.Command("xdg-open", u)
+		// Als eigenes Fenster ohne Adressleiste, wenn Chromium vorhanden ist (kleine Displays).
+		for _, b := range []string{"chromium", "chromium-browser"} {
+			if p, err := exec.LookPath(b); err == nil {
+				// Eigenes Profil ohne Schlüsselbund: keine Passwortabfrage, der normale Browser bleibt unberührt.
+				c = exec.Command(p, "--app="+u, "--user-data-dir="+filepath.Join(configDir(), "browser"),
+					"--password-store=basic", "--no-first-run", "--no-default-browser-check", "--disable-features=Translate")
+				break
+			}
+		}
 	}
 	c.Start()
 }

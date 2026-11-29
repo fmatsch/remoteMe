@@ -20,7 +20,7 @@ import (
 )
 
 // version ist beim Bauen über -ldflags "-X main.version=..." setzbar (Tests).
-var version = "1.5.0"
+var version = "1.6.0"
 
 // Msg ist die gemeinsame JSON-Nachricht zwischen Viewer, Relay und Agent.
 type Msg struct {

@@ -214,7 +214,7 @@ func (u *ui) autostart(w http.ResponseWriter, r *http.Request) {
 }
 
 const setupHTML = `<!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>remoteMe - Einrichtung</title>
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--fg:#1c2330;--mut:#667085;--acc:#2563eb;--ok:#16a34a;--bad:#dc2626;--line:#e3e8ef}
